@@ -1,0 +1,43 @@
+Overview
+
+* Evaluates a condition tree to decide if a trigger should run and which actions to execute. Supports both trigger‑level conditions and per‑action conditions.
+
+Structure
+
+* Trigger conditions: conditions?: TriggerConditionGroup on the trigger data (Twitchat/src_front/types/TriggerActionDataTypes.ts:216).
+* Condition group: nests conditions with operator: "AND" | "OR"; items are groups or leaf conditions (TriggerConditionGroup, TriggerCondition).
+* Action conditions: conditionList?: TriggerConditionGroup on each action for additional gating (Twitchat/src_front/types/TriggerActionDataTypes.ts:381).
+
+Operators
+
+* Supported: >, <, >=, <=, =, !=, contains, not_contains, starts_with, not_starts_with, ends_with, not_ends_with, empty, not_empty, longer_than, shorter_than (Twitchat/src_front/types/TriggerActionDataTypes.ts:277).
+
+Evaluation
+
+* Placeholder resolution: both sides (the placeholder and the comparison value) are parsed with trigger placeholders first.
+* Arithmetic in comparisons: the “expected” side is evaluated with mathjs if numeric (supports expressions like 1+2*3) (Twitchat/src_front/utils/triggers/TriggerActionHandler.ts:4542).
+* Case handling:
+  * Equality is case‑insensitive and treats "1" as "true" and "0" as "false".
+longer_than / shorter_than compare string length vs numeric expectation (Twitchat/src_front/utils/triggers/TriggerActionHandler.ts:4542).
+  * Command params as placeholders: custom chat command params are captured as dynamic placeholders and may be used in conditions (Twitchat/src_front/utils/triggers/TriggerActionHandler.ts:1324).
+
+Action Gating
+
+* Trigger‑level pass/fail result filters which actions run:
+  * If an action’s condition is true or undefined, it runs only when trigger conditions pass.
+  * If condition is false, it runs only when trigger conditions fail.
+* Additionally, an action’s own conditionList must pass or the action is skipped (Twitchat/src_front/utils/triggers/TriggerActionHandler.ts:1385).
+
+Flow
+
+* Build dynamic placeholders (e.g., chat command params).
+* Evaluate trigger‑level conditions; if not satisfied, mark as failed and only actions marked for failure run.
+* For each action:
+  * Skip if disabled.
+  * If it has conditionList, evaluate it; skip action if it fails.
+  * Execute the action if all gating passes (Twitchat/src_front/utils/triggers/TriggerActionHandler.ts:1280).
+
+Notes
+
+* Uses mathjs evaluate for numeric expectations only; plain string comparisons for the rest.
+* Test mode forces conditions to pass during trigger testing.
