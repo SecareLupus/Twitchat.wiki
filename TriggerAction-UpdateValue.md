@@ -1,3 +1,5 @@
+Documentation for math.js: <https://mathjs.org/docs/reference/functions.html>
+
 Here’s exactly how the “Update a Value” action does arithmetic:
 
 * Engine: Uses mathjs’ evaluate (external library), not a bespoke parser.
