@@ -27,3 +27,5 @@
 * [[Delay|TriggerAction-Delay]]
 * [[Delete chat message|TriggerAction-DeleteChatMessage]]
 * [[Custom notifications|TriggerAction-CustomNotifications]]
+* ...
+* [[Update a value|TriggerAction-UpdateValue]]
